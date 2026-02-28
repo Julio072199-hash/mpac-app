@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>MPAC v3.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { font-family: Arial; padding: 20px; background:#111; color:white;}
+input { width:100%; margin:6px 0; padding:10px; font-size:16px;}
+button { padding:12px; background:orange; border:none; width:100%; font-size:18px;}
+.result { margin-top:20px; font-size:18px;}
+</style>
+</head>
+<body>
+
+<h2>MPAC v3.0 - Modelo Adaptativo</h2>
+
+<label>Puntos actuales:</label>
+<input id="points" type="number">
+
+<label>Tiros anotados:</label>
+<input id="made" type="number">
+
+<label>Tiros fallados:</label>
+<input id="missed" type="number">
+
+<label>Triples anotados:</label>
+<input id="threeMade" type="number">
+
+<label>Triples fallados:</label>
+<input id="threeMissed" type="number">
+
+<button onclick="calcular()">Calcular Proyección</button>
+
+<div class="result" id="resultado"></div>
+
+<script>
+function calcular(){
+
+let points = parseFloat(document.getElementById("points").value);
+let made = parseFloat(document.getElementById("made").value);
+let missed = parseFloat(document.getElementById("missed").value);
+let threeMade = parseFloat(document.getElementById("threeMade").value);
+let threeMissed = parseFloat(document.getElementById("threeMissed").value);
+
+let fga = made + missed;
+let threeAttempts = threeMade + threeMissed;
+
+if(fga === 0){
+document.getElementById("resultado").innerHTML = "Ingresa datos válidos";
+return;
+}
+
+// MÉTRICAS BASE
+let efg = (made + 0.5 * threeMade) / fga;
+let threeRate = threeAttempts / fga;
+
+// REGRESIÓN ESTADÍSTICA
+let leagueEFG = 0.54;
+let baseWeight = 25;
+
+let adjustedEFG = ((efg * fga) + (leagueEFG * baseWeight)) / (fga + baseWeight);
+
+// RITMO PROYECTADO
+let projectedAttempts = fga * 2;
+
+// AJUSTE POR ESTILO (0.7 intermedio)
+let styleFactor = 1 + ((threeRate - 0.40) * 0.7);
+
+// PROYECCIÓN FINAL
+let projectedTotal = (points / fga) * projectedAttempts;
+projectedTotal = projectedTotal * (adjustedEFG / efg) * styleFactor;
+
+document.getElementById("resultado").innerHTML =
+"eFG% ajustado: " + (adjustedEFG*100).toFixed(1) + "%" +
+"<br>3PA Rate: " + (threeRate*100).toFixed(1) + "%" +
+"<br>Factor Estilo: " + styleFactor.toFixed(2) +
+"<br><br>Proyección Adaptativa Final: " + projectedTotal.toFixed(1);
+
+}
+</script>
+
+</body>
+</html>
